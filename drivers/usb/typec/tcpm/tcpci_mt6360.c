@@ -67,8 +67,17 @@ static int mt6360_tcpc_init(struct tcpci *tcpci, struct tcpci_data *tdata)
 	if (ret)
 		return ret;
 
-	/* config I2C timeout reset enable , and timeout to 200ms */
-	ret = regmap_write(regmap, MT6360_REG_I2CTORST, 0x8F);
+	/*
+	 * Keep the PMIC's I2C timeout reset disabled (bit 7 of 0xBF).
+	 *
+	 * With I2C_TO_RST_EN set, the MT6360 soft-resets its PD block when
+	 * SCL/SDA stay low for (I2C_TO_RST_SEL + 1) * 12.5ms (200ms with
+	 * 0x8F).  A slow charger/TCPC transfer (cable swap, OTG role change)
+	 * would then reset the PD block mid-transfer, TCPM would see a
+	 * detach/attach loop and i2c5 would stay wedged.  Keep the timeout
+	 * selector at its previous value in case the feature is re-enabled.
+	 */
+	ret = regmap_write(regmap, MT6360_REG_I2CTORST, 0x0F);
 	if (ret)
 		return ret;
 
