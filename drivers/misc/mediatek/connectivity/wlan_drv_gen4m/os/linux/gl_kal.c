@@ -5357,7 +5357,7 @@ void kalScanDone(IN struct GLUE_INFO *prGlueInfo, IN uint8_t ucBssIndex,
 	uint8_t fgAborted = (status != WLAN_STATUS_SUCCESS) ? TRUE : FALSE;
 	ASSERT(prGlueInfo);
 
-	pr_info("CHOPIN-SCN: kalScanDone bss=%u status=0x%x aborted=%u list=%u\n",
+	pr_debug("CHOPIN-SCN: kalScanDone bss=%u status=0x%x aborted=%u list=%u\n",
 		ucBssIndex, status, fgAborted,
 		prGlueInfo->prAdapter->rWifiVar.rScanInfo.rBSSDescList.u4NumElem);
 
@@ -6035,7 +6035,7 @@ void kalIndicateBssInfo(IN struct GLUE_INFO *prGlueInfo,
 							      KAL_BAND_5GHZ));
 	}
 
-	pr_info_ratelimited("CHOPIN-RPT: indicate ch=%u band=%d wiphy=%px chan=%px reg=%u len=%u\n",
+	pr_debug_ratelimited("CHOPIN-RPT: indicate ch=%u band=%d wiphy=%px chan=%px reg=%u len=%u\n",
 			    ucChannelNum, eBand, wiphy, prChannel,
 			    prGlueInfo->fgIsRegistered, u4FrameLen);
 
@@ -6072,11 +6072,11 @@ void kalIndicateBssInfo(IN struct GLUE_INFO *prGlueInfo,
 			/* ToDo:: DBGLOG */
 			DBGLOG(REQ, WARN,
 			       "cfg80211_inform_bss_frame() returned with NULL\n");
-			pr_info_ratelimited("CHOPIN-RPT: inform_bss NULL fc=0x%04x len=%u\n",
+			pr_debug_ratelimited("CHOPIN-RPT: inform_bss NULL fc=0x%04x len=%u\n",
 					    prMgmtFrame->frame_control,
 					    u4FrameLen);
 		} else {
-			pr_info_ratelimited("CHOPIN-RPT: inform_bss ok\n");
+			pr_debug_ratelimited("CHOPIN-RPT: inform_bss ok\n");
 			cfg80211_put_bss(wiphy, bss);
 		}
 	}

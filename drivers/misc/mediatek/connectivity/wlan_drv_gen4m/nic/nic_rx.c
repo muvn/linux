@@ -1790,7 +1790,7 @@ void nicRxProcessDataPacket(IN struct ADAPTER *prAdapter,
 		int n = atomic_inc_return(&chopin_rx_cnt);
 
 		if (n <= 10 || (n % 200) == 0)
-			pr_info("CHOPIN-RX: data packet #%d len=%u\n",
+			pr_debug("CHOPIN-RX: data packet #%d len=%u\n",
 				n, prSwRfb->u2PacketLen);
 	}
 

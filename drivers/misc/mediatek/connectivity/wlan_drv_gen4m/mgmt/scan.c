@@ -1977,7 +1977,7 @@ struct BSS_DESC *scanAddToBssDesc(IN struct ADAPTER *prAdapter,
 
 	default:
 		log_dbg(SCN, WARN, "Skip unknown bss type(%u)\n", u2CapInfo);
-		pr_info("CHOPIN-RX: drop unknown bss type cap=0x%04x\n",
+		pr_debug("CHOPIN-RX: drop unknown bss type cap=0x%04x\n",
 			u2CapInfo);
 		return NULL;
 	}
@@ -2093,7 +2093,7 @@ struct BSS_DESC *scanAddToBssDesc(IN struct ADAPTER *prAdapter,
 		log_dbg(SCN, INFO, MACSTR "Band mismatch, HW band %d, DS chnl %d, HT chnl %d\n",
 		       MAC2STR(prWlanBeaconFrame->aucBSSID), eHwBand,
 		       ucIeDsChannelNum, ucIeHtChannelNum);
-		pr_info("CHOPIN-RX: drop band mismatch hw=%d ds=%u ht=%u rxdch=%u\n",
+		pr_debug("CHOPIN-RX: drop band mismatch hw=%d ds=%u ht=%u rxdch=%u\n",
 			eHwBand, ucIeDsChannelNum, ucIeHtChannelNum,
 			prSwRfb->ucChnlNum);
 		return NULL;
@@ -2108,7 +2108,7 @@ struct BSS_DESC *scanAddToBssDesc(IN struct ADAPTER *prAdapter,
 		fgIsValidSsid, fgIsValidSsid == TRUE ? &rSsid : NULL);
 
 	ucChnlNum = prSwRfb->ucChnlNum;
-	pr_info_ratelimited("CHOPIN-RX: rxdch=%u dsch=%u htch=%u hwband=%u\n",
+	pr_debug_ratelimited("CHOPIN-RX: rxdch=%u dsch=%u htch=%u hwband=%u\n",
 			    prSwRfb->ucChnlNum, ucIeDsChannelNum,
 			    ucIeHtChannelNum, eHwBand);
 #if (CFG_SUPPORT_WIFI_6G == 1)
@@ -2165,7 +2165,7 @@ struct BSS_DESC *scanAddToBssDesc(IN struct ADAPTER *prAdapter,
 				MACSTR " failed\n",
 				MAC2STR((uint8_t *)
 				prWlanBeaconFrame->aucBSSID));
-			pr_info("CHOPIN-RX: drop, BSS table full\n");
+			pr_debug("CHOPIN-RX: drop, BSS table full\n");
 			return NULL;
 
 		} while (FALSE);
@@ -3412,7 +3412,7 @@ uint32_t scanProcessBeaconAndProbeResp(IN struct ADAPTER *prAdapter,
 
 	prScanInfo = &(prAdapter->rWifiVar.rScanInfo);
 
-	pr_info_ratelimited("CHOPIN-RX: scan frame len=%u\n",
+	pr_debug_ratelimited("CHOPIN-RX: scan frame len=%u\n",
 			    prSwRfb->u2PacketLen);
 
 	/* 4 <0> Ignore invalid Beacon Frame */
@@ -3444,7 +3444,7 @@ uint32_t scanProcessBeaconAndProbeResp(IN struct ADAPTER *prAdapter,
 	prAdapter->rWlanInfo.u4ScanDbgTimes1++;
 
 	if (!prBssDesc)
-		pr_info_ratelimited("CHOPIN-RX: scanAddToBssDesc returned NULL\n");
+		pr_debug_ratelimited("CHOPIN-RX: scanAddToBssDesc returned NULL\n");
 
 	if (prBssDesc) {
 		/* Full2Partial: save channel info for later scan */
@@ -4427,7 +4427,7 @@ void scanReportBss2Cfg80211(IN struct ADAPTER *prAdapter,
 			static int chopin_rpt_n;
 
 			if (chopin_rpt_n < 6) {
-				pr_info("CHOPIN-RPT: ch=%u band=%d legal=%u ssidlen=%u\n",
+				pr_debug("CHOPIN-RPT: ch=%u band=%d legal=%u ssidlen=%u\n",
 					prBssDesc->ucChannelNum,
 					prBssDesc->eBand,
 					scanCheckBssIsLegal(prAdapter, prBssDesc),

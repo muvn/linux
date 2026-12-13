@@ -210,6 +210,9 @@ static int mt6360_charger_get_status(struct mt6360_chg_info *mci,
 	case 0x2:
 		status = POWER_SUPPLY_STATUS_FULL;
 		break;
+	case 0x3:
+		status = POWER_SUPPLY_STATUS_UNKNOWN;
+		break;
 	default:
 		ret = -EIO;
 	}
