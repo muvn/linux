@@ -155,7 +155,7 @@
 #define MT6893_SVS_HIGH_TEMP_OFF	3
 #define MT6893_SVS_VMIN_SAFE		0x20 /* 600 mV: keeps Vsram(850mV)-Vproc <= 250mV */
 
-static bool svs_dry_run;
+static bool svs_dry_run = true;
 module_param_named(dry_run, svs_dry_run, bool, 0444);
 MODULE_PARM_DESC(dry_run, "Compute and log MT6893 SVS voltages without updating OPP tables");
 
