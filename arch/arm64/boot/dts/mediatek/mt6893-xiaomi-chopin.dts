@@ -530,38 +530,40 @@
 		};
 
 		mblock-27-md_mem_usage {
-			reg = <0x0 0xf8850000 0x0 0x37b0000>;
+			reg = <0x0 0xfa850000 0x0 0x37b0000>;
 			no-map;
 			compatible = "mediatek,md_mem_usage";
 		};
 
+		chopin-md-usage-gap {
+			reg = <0x0 0xebb10000 0x0 0xed40000>;
+			no-map;
+		};
 
 		mblock-26-md_mem_usage {
-			reg = <0x0 0xe2000000 0x0 0x7b10000>;
+			reg = <0x0 0xe4000000 0x0 0x7b10000>;
 			no-map;
 			compatible = "mediatek,md_mem_usage";
 		};
-		/*
-		 * The 237.25 MiB between mblock-26 (ends 0xe9b10000) and mblock-27
-		 * (starts 0xf8850000) is not described by LK's mblock table, but the
-		 * first touch of pages from it aborts on the bus on this unit
-		 * (SError 0xbe000411 in clear_page). Keep it out of the buddy
-		 * allocator until the real owner is understood.
-		 */
-		chopin-md-usage-gap {
-			reg = <0x0 0xe9b10000 0x0 0xed40000>;
+
+		chopin-md-usage-gap-2 {
+			reg = <0x0 0xe3150000 0x0 0xeb0000>;
 			no-map;
 		};
-
 
 		mblock-25-md_mem_usage {
-			reg = <0x0 0xe1000000 0x0 0x150000>;
+			reg = <0x0 0xe3000000 0x0 0x150000>;
 			no-map;
 			compatible = "mediatek,md_mem_usage";
+		};
+
+		chopin-md-usage-gap-1 {
+			reg = <0x0 0xe2090000 0x0 0xf70000>;
+			no-map;
 		};
 
 		mblock-24-md_mem_usage {
-			reg = <0x0 0xde000000 0x0 0x2090000>;
+			reg = <0x0 0xe0000000 0x0 0x2090000>;
 			no-map;
 			compatible = "mediatek,md_mem_usage";
 		};
