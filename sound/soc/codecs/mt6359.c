@@ -18,6 +18,22 @@
 
 #include "mt6359.h"
 
+static int dmic_mode = -1;
+module_param(dmic_mode, int, 0644);
+MODULE_PARM_DESC(dmic_mode, "Override MT6359 DMIC mode (-1=DT/default, 0=two-wire, 1=one-wire)");
+
+static int mic_type_0 = -1;
+module_param(mic_type_0, int, 0644);
+MODULE_PARM_DESC(mic_type_0, "Override MT6359 mic-type-0 (-1=DT/default, 0..5)");
+
+static int mic_type_1 = -1;
+module_param(mic_type_1, int, 0644);
+MODULE_PARM_DESC(mic_type_1, "Override MT6359 mic-type-1 (-1=DT/default, 0..5)");
+
+static int mic_type_2 = -1;
+module_param(mic_type_2, int, 0644);
+MODULE_PARM_DESC(mic_type_2, "Override MT6359 mic-type-2 (-1=DT/default, 0..5)");
+
 static void mt6359_set_gpio_smt(struct mt6359_priv *priv)
 {
 	/* set gpio SMT mode */
@@ -2861,53 +2877,44 @@ static const struct snd_soc_component_driver mt6359_soc_component_driver = {
 
 static int mt6359_parse_dt(struct mt6359_priv *priv)
 {
-	int ret;
 	struct device *dev = priv->dev;
-	struct device_node *np;
+	struct device_node *np = NULL;
 
-	np = of_get_child_by_name(dev->parent->of_node, "audio-codec");
-	if (!np) {
-		np = of_get_child_by_name(dev->parent->of_node, "mt6359codec");
+	if (dev->parent && dev->parent->of_node) {
+		np = of_get_child_by_name(dev->parent->of_node, "audio-codec");
 		if (!np)
-			return -EINVAL;
+			np = of_get_child_by_name(dev->parent->of_node, "mt6359codec");
 	}
 
-	ret = of_property_read_u32(np, "mediatek,dmic-mode",
-				   &priv->dmic_one_wire_mode);
-	if (ret) {
+	priv->dmic_one_wire_mode = 0;
+	priv->mux_select[MUX_MIC_TYPE_0] = MIC_TYPE_MUX_DCC;
+	priv->mux_select[MUX_MIC_TYPE_1] = MIC_TYPE_MUX_IDLE;
+	priv->mux_select[MUX_MIC_TYPE_2] = MIC_TYPE_MUX_DCC;
+
+	if (np) {
+		of_property_read_u32(np, "mediatek,dmic-mode",
+				     &priv->dmic_one_wire_mode);
+		of_property_read_u32(np, "mediatek,mic-type-0",
+				     &priv->mux_select[MUX_MIC_TYPE_0]);
+		of_property_read_u32(np, "mediatek,mic-type-1",
+				     &priv->mux_select[MUX_MIC_TYPE_1]);
+		of_property_read_u32(np, "mediatek,mic-type-2",
+				     &priv->mux_select[MUX_MIC_TYPE_2]);
+		of_node_put(np);
+	} else {
 		dev_info(priv->dev,
-			 "%s() failed to read dmic-mode, use default (0)\n",
+			 "%s() no audio-codec DT child node, using defaults/module params\n",
 			 __func__);
-		priv->dmic_one_wire_mode = 0;
 	}
 
-	ret = of_property_read_u32(np, "mediatek,mic-type-0",
-				   &priv->mux_select[MUX_MIC_TYPE_0]);
-	if (ret) {
-		dev_info(priv->dev,
-			 "%s() failed to read mic-type-0, use default (%d)\n",
-			 __func__, MIC_TYPE_MUX_IDLE);
-		priv->mux_select[MUX_MIC_TYPE_0] = MIC_TYPE_MUX_IDLE;
-	}
-
-	ret = of_property_read_u32(np, "mediatek,mic-type-1",
-				   &priv->mux_select[MUX_MIC_TYPE_1]);
-	if (ret) {
-		dev_info(priv->dev,
-			 "%s() failed to read mic-type-1, use default (%d)\n",
-			 __func__, MIC_TYPE_MUX_IDLE);
-		priv->mux_select[MUX_MIC_TYPE_1] = MIC_TYPE_MUX_IDLE;
-	}
-
-	ret = of_property_read_u32(np, "mediatek,mic-type-2",
-				   &priv->mux_select[MUX_MIC_TYPE_2]);
-	of_node_put(np);
-	if (ret) {
-		dev_info(priv->dev,
-			 "%s() failed to read mic-type-2, use default (%d)\n",
-			 __func__, MIC_TYPE_MUX_IDLE);
-		priv->mux_select[MUX_MIC_TYPE_2] = MIC_TYPE_MUX_IDLE;
-	}
+	if (dmic_mode >= 0)
+		priv->dmic_one_wire_mode = dmic_mode;
+	if (mic_type_0 >= 0)
+		priv->mux_select[MUX_MIC_TYPE_0] = mic_type_0;
+	if (mic_type_1 >= 0)
+		priv->mux_select[MUX_MIC_TYPE_1] = mic_type_1;
+	if (mic_type_2 >= 0)
+		priv->mux_select[MUX_MIC_TYPE_2] = mic_type_2;
 
 	return 0;
 }
