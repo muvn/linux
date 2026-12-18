@@ -6792,9 +6792,51 @@
 			thermal-sensors = <&lvts_mcu MT6893_MCU_LITTLE_CPU0>;
 
 			trips {
+				lit0_trip_a: trip-a {
+					temperature = <72000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit0_trip_b: trip-b {
+					temperature = <78000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit0_trip_c: trip-c {
+					temperature = <84000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit0_trip_d: trip-d {
+					temperature = <90000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
 			};
 
 			cooling-maps {
+				map0 {
+					trip = <&lit0_trip_a>;
+					cooling-device = <&cpu0 6 6>;
+				};
+
+				map1 {
+					trip = <&lit0_trip_b>;
+					cooling-device = <&cpu0 8 8>;
+				};
+
+				map2 {
+					trip = <&lit0_trip_c>;
+					cooling-device = <&cpu0 11 11>;
+				};
+
+				map3 {
+					trip = <&lit0_trip_d>;
+					cooling-device = <&cpu0 15 15>;
+				};
 			};
 		};
 
@@ -6804,9 +6846,51 @@
 			thermal-sensors = <&lvts_mcu MT6893_MCU_LITTLE_CPU1>;
 
 			trips {
+				lit1_trip_a: trip-a {
+					temperature = <72000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit1_trip_b: trip-b {
+					temperature = <78000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit1_trip_c: trip-c {
+					temperature = <84000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit1_trip_d: trip-d {
+					temperature = <90000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
 			};
 
 			cooling-maps {
+				map0 {
+					trip = <&lit1_trip_a>;
+					cooling-device = <&cpu0 6 6>;
+				};
+
+				map1 {
+					trip = <&lit1_trip_b>;
+					cooling-device = <&cpu0 8 8>;
+				};
+
+				map2 {
+					trip = <&lit1_trip_c>;
+					cooling-device = <&cpu0 11 11>;
+				};
+
+				map3 {
+					trip = <&lit1_trip_d>;
+					cooling-device = <&cpu0 15 15>;
+				};
 			};
 		};
 
@@ -6816,9 +6900,51 @@
 			thermal-sensors = <&lvts_mcu MT6893_MCU_LITTLE_CPU2>;
 
 			trips {
+				lit2_trip_a: trip-a {
+					temperature = <72000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit2_trip_b: trip-b {
+					temperature = <78000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit2_trip_c: trip-c {
+					temperature = <84000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit2_trip_d: trip-d {
+					temperature = <90000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
 			};
 
 			cooling-maps {
+				map0 {
+					trip = <&lit2_trip_a>;
+					cooling-device = <&cpu0 6 6>;
+				};
+
+				map1 {
+					trip = <&lit2_trip_b>;
+					cooling-device = <&cpu0 8 8>;
+				};
+
+				map2 {
+					trip = <&lit2_trip_c>;
+					cooling-device = <&cpu0 11 11>;
+				};
+
+				map3 {
+					trip = <&lit2_trip_d>;
+					cooling-device = <&cpu0 15 15>;
+				};
 			};
 		};
 
@@ -6828,9 +6954,51 @@
 			thermal-sensors = <&lvts_mcu MT6893_MCU_LITTLE_CPU3>;
 
 			trips {
+				lit3_trip_a: trip-a {
+					temperature = <72000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit3_trip_b: trip-b {
+					temperature = <78000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit3_trip_c: trip-c {
+					temperature = <84000>;
+					hysteresis = <4000>;
+					type = "passive";
+				};
+
+				lit3_trip_d: trip-d {
+					temperature = <90000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
 			};
 
 			cooling-maps {
+				map0 {
+					trip = <&lit3_trip_a>;
+					cooling-device = <&cpu0 6 6>;
+				};
+
+				map1 {
+					trip = <&lit3_trip_b>;
+					cooling-device = <&cpu0 8 8>;
+				};
+
+				map2 {
+					trip = <&lit3_trip_c>;
+					cooling-device = <&cpu0 11 11>;
+				};
+
+				map3 {
+					trip = <&lit3_trip_d>;
+					cooling-device = <&cpu0 15 15>;
+				};
 			};
 		};
 
