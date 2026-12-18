@@ -6609,21 +6609,21 @@
 
 			trips {
 				cpu_big0_alert: trip-alert {
-					temperature = <82000>;
+					temperature = <78000>;
 					hysteresis = <10000>;
 					type = "passive";
 					phandle = <0x320>;
 				};
 
 				cpu_big0_hot_passive: trip-hot-passive {
-					temperature = <90000>;
+					temperature = <84000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x324>;
 				};
 
 				cpu_big0_max_passive: trip-max-passive {
-					temperature = <96000>;
+					temperature = <90000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x328>;
@@ -6655,21 +6655,21 @@
 
 			trips {
 				cpu_big1_alert: trip-alert {
-					temperature = <82000>;
+					temperature = <78000>;
 					hysteresis = <10000>;
 					type = "passive";
 					phandle = <0x321>;
 				};
 
 				cpu_big1_hot_passive: trip-hot-passive {
-					temperature = <90000>;
+					temperature = <84000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x325>;
 				};
 
 				cpu_big1_max_passive: trip-max-passive {
-					temperature = <96000>;
+					temperature = <90000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x329>;
@@ -6701,21 +6701,21 @@
 
 			trips {
 				cpu_big2_alert: trip-alert {
-					temperature = <82000>;
+					temperature = <78000>;
 					hysteresis = <10000>;
 					type = "passive";
 					phandle = <0x322>;
 				};
 
 				cpu_big2_hot_passive: trip-hot-passive {
-					temperature = <90000>;
+					temperature = <84000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x326>;
 				};
 
 				cpu_big2_max_passive: trip-max-passive {
-					temperature = <96000>;
+					temperature = <90000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x32a>;
@@ -6747,21 +6747,21 @@
 
 			trips {
 				cpu_big3_alert: trip-alert {
-					temperature = <82000>;
+					temperature = <78000>;
 					hysteresis = <10000>;
 					type = "passive";
 					phandle = <0x323>;
 				};
 
 				cpu_big3_hot_passive: trip-hot-passive {
-					temperature = <90000>;
+					temperature = <84000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x327>;
 				};
 
 				cpu_big3_max_passive: trip-max-passive {
-					temperature = <96000>;
+					temperature = <90000>;
 					hysteresis = <5000>;
 					type = "passive";
 					phandle = <0x32b>;
