@@ -11,6 +11,7 @@
 #include <linux/mutex.h>
 #include <linux/of.h>
 #include <linux/platform_device.h>
+#include <linux/reboot.h>
 #include <linux/regmap.h>
 #include <linux/rtc.h>
 #include <linux/mfd/mt6397/rtc.h>
@@ -243,6 +244,179 @@ static const struct rtc_class_ops mtk_rtc_ops = {
 	.set_alarm  = mtk_rtc_set_alarm,
 };
 
+
+/*
+ * RTC spare 寄存器（MT6358/MT6359 系列，RTC base 0x0588）
+ * SPAR0/SPAR1 掉电保持，bootloader(LK) 用它判断"下次要不要直接进 fastboot"。
+ */
+#define RTC_SPAR0		0x0030
+#define RTC_SPAR1		0x0032
+
+static uint mtk_rtc_fastboot_magic = 99;
+module_param_named(fastboot_magic, mtk_rtc_fastboot_magic, uint, 0644);
+MODULE_PARM_DESC(fastboot_magic,
+		 "value written to RTC SPAR0 for 'reboot bootloader' (default 99)");
+
+static int mtk_rtc_spare_read(struct mt6397_rtc *rtc, u32 off, u16 *val)
+{
+	u32 data;
+	int ret;
+
+	mutex_lock(&rtc->lock);
+	ret = regmap_read(rtc->regmap, rtc->addr_base + off, &data);
+	mutex_unlock(&rtc->lock);
+	if (ret < 0)
+		return ret;
+
+	*val = (u16)(data & 0xffff);
+	return 0;
+}
+
+static int mtk_rtc_spare_write(struct mt6397_rtc *rtc, u32 off, u16 val)
+{
+	int ret;
+
+	mutex_lock(&rtc->lock);
+	/* 打开 BBPU 写权限 (KEY = 0x43)，写寄存器后按 MTK 约定触发提交 */
+	ret = regmap_update_bits(rtc->regmap, rtc->addr_base + RTC_BBPU,
+				 0xff00, RTC_BBPU_KEY);
+	if (ret < 0)
+		goto out;
+	ret = regmap_write(rtc->regmap, rtc->addr_base + off, val);
+	if (ret < 0)
+		goto out;
+	ret = mtk_rtc_write_trigger(rtc);
+out:
+	mutex_unlock(&rtc->lock);
+	return ret;
+}
+
+static u32 mtk_rtc_spare_off(struct device_attribute *attr)
+{
+	if (!strcmp(attr->attr.name, "spare1"))
+		return RTC_SPAR1;
+	return RTC_SPAR0;
+}
+
+static ssize_t mtk_rtc_spare_show(struct device *dev,
+				  struct device_attribute *attr, char *buf)
+{
+	struct mt6397_rtc *rtc = dev_get_drvdata(dev);
+	u16 v = 0;
+	int ret;
+
+	ret = mtk_rtc_spare_read(rtc, mtk_rtc_spare_off(attr), &v);
+	if (ret < 0)
+		return ret;
+
+	return sysfs_emit(buf, "0x%04x\n", v);
+}
+
+static ssize_t mtk_rtc_spare_store(struct device *dev,
+				   struct device_attribute *attr,
+				   const char *buf, size_t count)
+{
+	struct mt6397_rtc *rtc = dev_get_drvdata(dev);
+	u16 v;
+	int ret;
+
+	ret = kstrtou16(buf, 0, &v);
+	if (ret < 0)
+		return ret;
+
+	ret = mtk_rtc_spare_write(rtc, mtk_rtc_spare_off(attr), v);
+	return ret < 0 ? ret : count;
+}
+static DEVICE_ATTR(spare0, 0644, mtk_rtc_spare_show, mtk_rtc_spare_store);
+static DEVICE_ATTR(spare1, 0644, mtk_rtc_spare_show, mtk_rtc_spare_store);
+
+static ssize_t mtk_rtc_nextboot_show(struct device *dev,
+				     struct device_attribute *attr, char *buf)
+{
+	struct mt6397_rtc *rtc = dev_get_drvdata(dev);
+	u16 v = 0;
+	int ret;
+
+	ret = mtk_rtc_spare_read(rtc, RTC_SPAR0, &v);
+	if (ret < 0)
+		return ret;
+
+	if (!v)
+		return sysfs_emit(buf, "normal\n");
+	if (v == (u16)mtk_rtc_fastboot_magic)
+		return sysfs_emit(buf, "fastboot\n");
+	return sysfs_emit(buf, "raw:0x%04x\n", v);
+}
+
+static ssize_t mtk_rtc_nextboot_store(struct device *dev,
+				      struct device_attribute *attr,
+				      const char *buf, size_t count)
+{
+	struct mt6397_rtc *rtc = dev_get_drvdata(dev);
+	u16 v;
+	int ret;
+
+	if (!strncmp(buf, "fastboot", 8) || !strncmp(buf, "bootloader", 10)) {
+		v = (u16)mtk_rtc_fastboot_magic;
+	} else if (!strncmp(buf, "normal", 6) || !strncmp(buf, "0", 1)) {
+		v = 0;
+	} else {
+		ret = kstrtou16(buf, 0, &v);
+		if (ret < 0)
+			return ret;
+	}
+
+	ret = mtk_rtc_spare_write(rtc, RTC_SPAR0, v);
+	return ret < 0 ? ret : count;
+}
+static DEVICE_ATTR(next_boot, 0644, mtk_rtc_nextboot_show, mtk_rtc_nextboot_store);
+
+static struct attribute *mtk_rtc_spare_attrs[] = {
+	&dev_attr_spare0.attr,
+	&dev_attr_spare1.attr,
+	&dev_attr_next_boot.attr,
+	NULL,
+};
+static const struct attribute_group mtk_rtc_spare_group = {
+	.attrs = mtk_rtc_spare_attrs,
+};
+
+/* reboot bootloader / reboot fastboot -> 写 SPAR0，LK 下次直接进 fastboot */
+static int mtk_rtc_restart_cb(struct sys_off_data *d)
+{
+	struct mt6397_rtc *rtc = d->cb_data;
+	int ret;
+
+	if (!d->cmd || (strcmp(d->cmd, "bootloader") && strcmp(d->cmd, "fastboot")))
+		return NOTIFY_DONE;
+
+	ret = mtk_rtc_spare_write(rtc, RTC_SPAR0, (u16)mtk_rtc_fastboot_magic);
+	pr_info("mt6397-rtc: reboot %s -> SPAR0=0x%04x (ret=%d)\n",
+		d->cmd, mtk_rtc_fastboot_magic, ret);
+	return NOTIFY_DONE;
+}
+
+static int mtk_rtc_spare_init(struct platform_device *pdev,
+			      struct mt6397_rtc *rtc)
+{
+	int ret;
+
+	if (!of_device_is_compatible(pdev->dev.of_node, "mediatek,mt6358-rtc"))
+		return 0;
+
+	ret = devm_register_sys_off_handler(&pdev->dev, SYS_OFF_MODE_RESTART,
+					    SYS_OFF_PRIO_HIGH,
+					    mtk_rtc_restart_cb, rtc);
+	if (ret)
+		dev_warn(&pdev->dev, "restart handler failed: %d\n", ret);
+
+	ret = devm_device_add_group(&pdev->dev, &mtk_rtc_spare_group);
+	if (ret)
+		dev_warn(&pdev->dev, "spare sysfs failed: %d\n", ret);
+
+	return 0;
+}
+
 static int mtk_rtc_probe(struct platform_device *pdev)
 {
 	struct resource *res;
@@ -292,6 +466,8 @@ static int mtk_rtc_probe(struct platform_device *pdev)
 	rtc->rtc_dev->range_max = mktime64(2027, 12, 31, 23, 59, 59);
 	rtc->rtc_dev->start_secs = mktime64(1968, 1, 2, 0, 0, 0);
 	rtc->rtc_dev->set_start_time = true;
+
+	mtk_rtc_spare_init(pdev, rtc);
 
 	return devm_rtc_register_device(rtc->rtc_dev);
 }
